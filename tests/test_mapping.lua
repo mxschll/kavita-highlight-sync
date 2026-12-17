@@ -17,6 +17,8 @@ p, x = M.xpointerToKavita("/body/DocFragment[3].0")
 eq(p, 2, "frag only page"); eq(x, "//body", "frag only")
 p, x = M.xpointerToKavita("/body/DocFragment[2]/body/DIV/em/strong/text().3")
 eq(x, "//body/div[1]", "nested inline + case")
+p, x = M.xpointerToKavita("/body[1]/DocFragment[6]/body[1]/div[1]/p[45]/span[1]/text()[1].7")
+eq(p, 5, "explicit [1] page"); eq(x, "//body/div[1]/p[45]", "explicit [1] indexes")
 eq(M.xpointerToKavita("garbage"), nil, "garbage")
 
 -- kavita -> prefix
@@ -34,6 +36,7 @@ eq(M.underPath("/body/DocFragment[5]/body/div/pre/text().4", p1), false, "underP
 eq(M.underPath("/body/DocFragment[5]/body/div/p/span/text().4", p1), true, "underPath descendant")
 eq(M.underPath("/body/DocFragment[12]/body/p.0", "/body/DocFragment[1]"), false, "underPath fragment 1 vs 12")
 eq(M.fragmentOf("/body/DocFragment[12]/body/p/text().3"), 12, "fragmentOf")
+eq(M.fragmentOf("/body[1]/DocFragment[12]/body[1]/p[1]/text()[1].3"), 12, "fragmentOf explicit [1]")
 eq(M.fragmentOf("garbage"), nil, "fragmentOf garbage")
 -- round trip through KOReader-style path
 local xp = "/body/DocFragment[7]/body/div/p[4]/text().9"

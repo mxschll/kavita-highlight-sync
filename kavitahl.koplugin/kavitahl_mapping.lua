@@ -43,10 +43,12 @@ end
 -- "/body/DocFragment[5]/body/div/p[3]/span/text()[2].12" -> 4, "//body/div[1]/p[3]"
 function M.xpointerToKavita(xp)
     if type(xp) ~= "string" then return nil end
-    local frag, rest = xp:match("^/body/DocFragment%[(%d+)%](.*)$")
+    -- Some CREngine builds write the [1] indexes out ("/body[1]/DocFragment[5]/body[1]/...")
+    local frag, rest = xp:match("^/body%[1%]/DocFragment%[(%d+)%](.*)$")
+    if not frag then frag, rest = xp:match("^/body/DocFragment%[(%d+)%](.*)$") end
     if not frag then return nil end
     local page = tonumber(frag) - 1
-    rest = rest:gsub("^/body", "", 1)
+    rest = rest:gsub("^/body%[1%]", "", 1):gsub("^/body", "", 1)
     rest = rest:gsub("/text%(%).*$", "")   -- drop text node + offset
     rest = rest:gsub("%.%d+$", "")         -- drop element offset (".0")
     local steps = {}
@@ -95,7 +97,8 @@ end
 
 --- DocFragment number of an xpointer (1-based spine index), or nil.
 function M.fragmentOf(xp)
-    return tonumber(type(xp) == "string" and xp:match("^/body/DocFragment%[(%d+)%]"))
+    if type(xp) ~= "string" then return nil end
+    return tonumber(xp:match("^/body/DocFragment%[(%d+)%]") or xp:match("^/body%[1%]/DocFragment%[(%d+)%]"))
 end
 
 --- Splits a long selected text into a head and tail search pattern (UTF-8 safe at spaces).
